@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <Product>Wine DPI</Product>
+    <AssemblyTitle>Wine DPI</AssemblyTitle>
+    <Description>Change Wine interface DPI from Affinity preferences. Applies after restart.</Description>
+    <Version>1.0.0</Version>
+    <Company>AffinityLinux</Company>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- Override with: dotnet build -p:AffinityDir="/path/to/Affinity" -->
+    <AffinityDir Condition="'$(AffinityDir)' == '' and '$(HOME)' != ''">$(HOME)/.AffinityLinux/drive_c/Program Files/Affinity/Affinity</AffinityDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="AffinityPluginLoader">
+      <HintPath>$(AffinityDir)\AffinityPluginLoader.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(AffinityDir)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+</Project>
