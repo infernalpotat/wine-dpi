@@ -15,6 +15,8 @@ This is not an official Affinity or Serif plugin. It only does something useful 
 
 The plugin is a single DLL. It must sit next to WineFix, not in Affinity's own `Plugins` folder.
 
+Prebuilt `WineDpi.dll` files come from [GitHub Actions](https://github.com/infernalpotat/wine-dpi/actions) (every push) and from [Releases](https://github.com/infernalpotat/wine-dpi/releases) (git tags named `v*`). Copy that DLL into `apl/plugins/` and skip the local build.
+
 1. Confirm APL is installed. You should have these in the Affinity directory:
 
    ```
@@ -149,6 +151,20 @@ dotnet build -c Release \
 `AffinityDir` must contain `AffinityPluginLoader.dll` and `0Harmony.dll`. If you omit it, the project defaults to `~/.AffinityLinux/drive_c/Program Files/Affinity/Affinity`.
 
 The output is only `bin/Release/net48/WineDpi.dll`. Harmony and APL are referenced, not copied.
+
+## CI
+
+GitHub Actions builds the plugin on Linux the same way a local build does. Affinity itself is not in CI. The job downloads [APL v0.3.0](https://github.com/noahc3/AffinityPluginLoader/releases/tag/v0.3.0) and uses only `AffinityPluginLoader.dll` and `0Harmony.dll` as compile-time references.
+
+- Push or pull request: uploads `WineDpi.dll` as a workflow artifact named **WineDpi**
+- Tag `v1.0.1` (or any `v*`): also creates a GitHub Release with that DLL attached
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+Bump `APL_VERSION` in `.github/workflows/build.yml` if you retarget a newer APL. Plugins built against v0.3.0 are not compatible with older loaders.
 
 ## Related
 

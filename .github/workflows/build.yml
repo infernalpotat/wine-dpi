@@ -1,0 +1,55 @@
+name: Build
+
+on:
+  push:
+    branches: [master, main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_VERSION: '8.0.x'
+  APL_VERSION: v0.3.0
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Fetch APL reference assemblies
+        run: |
+          mkdir -p apl-ref
+          curl -fsSL -o apl.zip \
+            "https://github.com/noahc3/AffinityPluginLoader/releases/download/${APL_VERSION}/affinitypluginloader-${APL_VERSION}.zip"
+          unzip -j apl.zip AffinityPluginLoader.dll 0Harmony.dll -d apl-ref
+          test -f apl-ref/AffinityPluginLoader.dll
+          test -f apl-ref/0Harmony.dll
+
+      - name: Build
+        run: |
+          dotnet build -c Release -p:AffinityDir="$PWD/apl-ref"
+          test -f bin/Release/net48/WineDpi.dll
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WineDpi
+          path: bin/Release/net48/WineDpi.dll
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            bin/Release/net48/WineDpi.dll \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes
